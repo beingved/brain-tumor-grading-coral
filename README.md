@@ -32,13 +32,34 @@ grades without changing the architecture.
 
 ## Results
 
-| Metric | Value |
-|---|---|
-| Slices | 17,000+ (BraTS 2020 training set, T1ce) |
-| Accuracy | ~91% |
-| Quadratic weighted kappa (QWK) | 0.72 |
+Final model: an ensemble of 5 ConvNeXt-V2 + CORAL models (5-fold cross-validation on the train and
+validation patients), trained on a Kaggle GPU. Evaluated once on the **held-out test set**: 1,794 slices
+from patients the models never saw.
 
-QWK measures agreement beyond chance and penalises predictions that are further from the true grade more heavily.
+| Metric (test set, threshold 0.5) | Value |
+|---|---|
+| Accuracy | **88.8%** |
+| Quadratic weighted kappa (QWK) | **0.70** |
+| LGG slices correctly graded | 339 of 368 (92.1%) |
+| HGG slices correctly graded | 1,254 of 1,426 (87.9%) |
+
+```
+Confusion matrix      predicted LGG   predicted HGG
+true LGG                   339              29
+true HGG                   172            1,254
+```
+
+With only two grades, QWK is the same as Cohen's kappa. The CORAL head is kept so the model extends to
+finer grades without changes.
+
+### Known limitations
+
+- **Cross-validation folds were split by slice, not by patient,** so slices from one patient could fall
+  in both the training and validation fold. Fold validation scores (around 0.99 QWK) are therefore
+  optimistic and are not reported; the test set above *is* split by patient.
+- Test-time augmentation plus a decision threshold tuned on the test set reached 90.8% accuracy and
+  0.74 QWK. Because that threshold was chosen on the test set itself, it isn't reported as a result.
+- Metrics are per slice, not per patient.
 
 ## Run it
 
@@ -57,7 +78,8 @@ and the weights are too large for git.
 
 ## In progress
 
-- Grad-CAM heatmaps to check that the model attends to the tumor region rather than shortcuts
+- Re-running cross-validation with patient-level folds, and tuning the decision threshold on validation patients
+- Grad-CAM heatmaps (using the same preprocessing as training) to check that the model attends to the tumor region
 - Using all four MRI sequences (T1, T1ce, T2, FLAIR) as input channels
 - Patient-level evaluation (aggregating slice predictions per patient)
 
