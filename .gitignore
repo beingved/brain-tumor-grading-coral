@@ -1,0 +1,10 @@
+# BraTS data is licensed separately and is not redistributed here
+archive/
+processed_dataset/
+*.zip
+*.nii
+*.nii.gz
+# trained weights are too large for git
+*.pth
+__pycache__/
+.ipynb_checkpoints/
